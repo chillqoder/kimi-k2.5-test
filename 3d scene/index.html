@@ -1,0 +1,776 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>3D Aquarium</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            overflow: hidden;
+            background: linear-gradient(to bottom, #001f3f, #000814);
+        }
+        #canvas-container {
+            width: 100vw;
+            height: 100vh;
+        }
+        .controls-info {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            color: white;
+            font-family: Arial, sans-serif;
+            font-size: 14px;
+            background: rgba(0, 0, 0, 0.5);
+            padding: 10px 15px;
+            border-radius: 5px;
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body>
+    <div id="canvas-container"></div>
+    <div class="controls-info">
+        🖱️ Drag to rotate | 🖱️ Scroll to zoom
+    </div>
+
+    <script type="importmap">
+        {
+            "imports": {
+                "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+                "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+            }
+        }
+    </script>
+
+    <script type="module">
+        import * as THREE from 'three';
+        import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+        // Scene setup
+        const scene = new THREE.Scene();
+        scene.background = new THREE.Color(0x001122);
+        scene.fog = new THREE.Fog(0x001122, 10, 50);
+
+        // Camera setup
+        const camera = new THREE.PerspectiveCamera(
+            60,
+            window.innerWidth / window.innerHeight,
+            0.1,
+            1000
+        );
+        camera.position.set(15, 12, 15);
+
+        // Renderer setup
+        const renderer = new THREE.WebGLRenderer({ antialias: true });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(window.devicePixelRatio);
+        renderer.shadowMap.enabled = true;
+        renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+        document.getElementById('canvas-container').appendChild(renderer.domElement);
+
+        // Orbit controls
+        const controls = new OrbitControls(camera, renderer.domElement);
+        controls.enableDamping = true;
+        controls.dampingFactor = 0.05;
+        controls.minDistance = 5;
+        controls.maxDistance = 40;
+        controls.target.set(0, 4, 0);
+
+        // Lighting
+        const ambientLight = new THREE.AmbientLight(0x004080, 0.4);
+        scene.add(ambientLight);
+
+        const mainLight = new THREE.DirectionalLight(0x88ccff, 1.5);
+        mainLight.position.set(10, 20, 10);
+        mainLight.castShadow = true;
+        mainLight.shadow.mapSize.width = 2048;
+        mainLight.shadow.mapSize.height = 2048;
+        scene.add(mainLight);
+
+        const underwaterLight = new THREE.PointLight(0x00aaff, 0.8, 20);
+        underwaterLight.position.set(0, 5, 0);
+        scene.add(underwaterLight);
+
+        // Aquarium dimensions
+        const tankWidth = 12;
+        const tankHeight = 10;
+        const tankDepth = 8;
+        const glassThickness = 0.1;
+
+        // Glass material
+        const glassMaterial = new THREE.MeshPhysicalMaterial({
+            color: 0xffffff,
+            metalness: 0,
+            roughness: 0.05,
+            transmission: 0.95,
+            transparent: true,
+            opacity: 0.3,
+            thickness: 0.5,
+            envMapIntensity: 1,
+            clearcoat: 1,
+            clearcoatRoughness: 0.1
+        });
+
+        // Water material
+        const waterMaterial = new THREE.MeshPhysicalMaterial({
+            color: 0x0066aa,
+            transmission: 0.6,
+            opacity: 0.4,
+            transparent: true,
+            roughness: 0.2,
+            metalness: 0.1,
+            ior: 1.33
+        });
+
+        // Frame material
+        const frameMaterial = new THREE.MeshStandardMaterial({
+            color: 0x333333,
+            roughness: 0.4,
+            metalness: 0.8
+        });
+
+        // Create aquarium
+        function createAquarium() {
+            const aquariumGroup = new THREE.Group();
+
+            // Water volume
+            const waterGeometry = new THREE.BoxGeometry(
+                tankWidth - 0.2,
+                tankHeight - 0.5,
+                tankDepth - 0.2
+            );
+            const water = new THREE.Mesh(waterGeometry, waterMaterial);
+            water.position.y = tankHeight / 2;
+            aquariumGroup.add(water);
+
+            // Glass panels
+            const frontGlass = new THREE.Mesh(
+                new THREE.BoxGeometry(tankWidth, tankHeight, glassThickness),
+                glassMaterial
+            );
+            frontGlass.position.set(0, tankHeight / 2, tankDepth / 2);
+            aquariumGroup.add(frontGlass);
+
+            const backGlass = new THREE.Mesh(
+                new THREE.BoxGeometry(tankWidth, tankHeight, glassThickness),
+                glassMaterial
+            );
+            backGlass.position.set(0, tankHeight / 2, -tankDepth / 2);
+            aquariumGroup.add(backGlass);
+
+            const leftGlass = new THREE.Mesh(
+                new THREE.BoxGeometry(glassThickness, tankHeight, tankDepth),
+                glassMaterial
+            );
+            leftGlass.position.set(-tankWidth / 2, tankHeight / 2, 0);
+            aquariumGroup.add(leftGlass);
+
+            const rightGlass = new THREE.Mesh(
+                new THREE.BoxGeometry(glassThickness, tankHeight, tankDepth),
+                glassMaterial
+            );
+            rightGlass.position.set(tankWidth / 2, tankHeight / 2, 0);
+            aquariumGroup.add(rightGlass);
+
+            const bottomGlass = new THREE.Mesh(
+                new THREE.BoxGeometry(tankWidth, glassThickness, tankDepth),
+                glassMaterial
+            );
+            bottomGlass.position.set(0, 0, 0);
+            aquariumGroup.add(bottomGlass);
+
+            // Metal frame
+            const frameThickness = 0.3;
+            const framePositions = [
+                // Bottom frame
+                { pos: [0, -frameThickness/2, tankDepth/2 + frameThickness/2], size: [tankWidth + frameThickness*2, frameThickness, frameThickness] },
+                { pos: [0, -frameThickness/2, -tankDepth/2 - frameThickness/2], size: [tankWidth + frameThickness*2, frameThickness, frameThickness] },
+                { pos: [tankWidth/2 + frameThickness/2, -frameThickness/2, 0], size: [frameThickness, frameThickness, tankDepth] },
+                { pos: [-tankWidth/2 - frameThickness/2, -frameThickness/2, 0], size: [frameThickness, frameThickness, tankDepth] },
+                // Top frame
+                { pos: [0, tankHeight + frameThickness/2, tankDepth/2 + frameThickness/2], size: [tankWidth + frameThickness*2, frameThickness, frameThickness] },
+                { pos: [0, tankHeight + frameThickness/2, -tankDepth/2 - frameThickness/2], size: [tankWidth + frameThickness*2, frameThickness, frameThickness] },
+                { pos: [tankWidth/2 + frameThickness/2, tankHeight + frameThickness/2, 0], size: [frameThickness, frameThickness, tankDepth] },
+                { pos: [-tankWidth/2 - frameThickness/2, tankHeight + frameThickness/2, 0], size: [frameThickness, frameThickness, tankDepth] },
+                // Vertical corners
+                { pos: [tankWidth/2 + frameThickness/2, tankHeight/2, tankDepth/2 + frameThickness/2], size: [frameThickness, tankHeight, frameThickness] },
+                { pos: [-tankWidth/2 - frameThickness/2, tankHeight/2, tankDepth/2 + frameThickness/2], size: [frameThickness, tankHeight, frameThickness] },
+                { pos: [tankWidth/2 + frameThickness/2, tankHeight/2, -tankDepth/2 - frameThickness/2], size: [frameThickness, tankHeight, frameThickness] },
+                { pos: [-tankWidth/2 - frameThickness/2, tankHeight/2, -tankDepth/2 - frameThickness/2], size: [frameThickness, tankHeight, frameThickness] }
+            ];
+
+            framePositions.forEach(frame => {
+                const mesh = new THREE.Mesh(
+                    new THREE.BoxGeometry(...frame.size),
+                    frameMaterial
+                );
+                mesh.position.set(...frame.pos);
+                aquariumGroup.add(mesh);
+            });
+
+            // Sand/gravel at bottom
+            const sandGeometry = new THREE.PlaneGeometry(tankWidth - 0.5, tankDepth - 0.5, 32, 32);
+            const sandMaterial = new THREE.MeshStandardMaterial({
+                color: 0xc2b280,
+                roughness: 0.9,
+                bumpScale: 0.1
+            });
+            const sand = new THREE.Mesh(sandGeometry, sandMaterial);
+            sand.rotation.x = -Math.PI / 2;
+            sand.position.y = 0.15;
+            sand.receiveShadow = true;
+            aquariumGroup.add(sand);
+
+            return aquariumGroup;
+        }
+
+        const aquarium = createAquarium();
+        scene.add(aquarium);
+
+        // Fish class with procedural animation
+        class Fish {
+            constructor(color, size, startPos) {
+                this.size = size;
+                this.speed = 0.03 + Math.random() * 0.02;
+                this.turnSpeed = 0.02;
+                this.direction = new THREE.Vector3(
+                    Math.random() - 0.5,
+                    (Math.random() - 0.5) * 0.3,
+                    Math.random() - 0.5
+                ).normalize();
+                
+                this.targetDirection = this.direction.clone();
+                this.changeDirectionTimer = 0;
+                
+                // Create fish mesh
+                this.mesh = this.createFishMesh(color, size);
+                this.mesh.position.copy(startPos);
+                this.mesh.castShadow = true;
+                
+                // Animation offset for tail wag
+                this.animationOffset = Math.random() * Math.PI * 2;
+            }
+
+            createFishMesh(color, size) {
+                const group = new THREE.Group();
+                
+                // Convert hex color to HSL for gradient variations
+                const baseColor = new THREE.Color(color);
+                const hsl = {};
+                baseColor.getHSL(hsl);
+                
+                // Lighter belly color
+                const bellyColor = new THREE.Color().setHSL(hsl.h, hsl.s * 0.5, Math.min(0.9, hsl.l + 0.3));
+                
+                // Create body with custom shape - more fish-like
+                const bodyGroup = new THREE.Group();
+                
+                // Main body parts for tapered fish shape
+                const bodySegments = 6;
+                for (let i = 0; i < bodySegments; i++) {
+                    const t = i / (bodySegments - 1);
+                    // Taper function: wide in front, narrow at tail
+                    const radius = 0.55 * (1 - t * 0.7) * (1 + Math.sin(t * Math.PI) * 0.2);
+                    const length = 0.5;
+                    
+                    const segmentGeometry = new THREE.SphereGeometry(radius, 16, 12);
+                    segmentGeometry.scale(1, 0.75, 0.65);
+                    
+                    const segmentMaterial = new THREE.MeshStandardMaterial({
+                        color: i < 2 ? color : baseColor.clone().lerp(bellyColor, t * 0.5),
+                        roughness: 0.25,
+                        metalness: 0.3,
+                    });
+                    
+                    const segment = new THREE.Mesh(segmentGeometry, segmentMaterial);
+                    segment.position.x = 0.8 - i * 0.45;
+                    segment.castShadow = true;
+                    bodyGroup.add(segment);
+                }
+                group.add(bodyGroup);
+                this.bodyGroup = bodyGroup;
+                
+                // Dorsal fin (spinal fin)
+                const dorsalFinShape = new THREE.Shape();
+                dorsalFinShape.moveTo(0, 0);
+                dorsalFinShape.quadraticCurveTo(0.4, 0.6, 0.8, 0.3);
+                dorsalFinShape.quadraticCurveTo(0.6, 0.1, 0, 0);
+                
+                const dorsalFinGeometry = new THREE.ExtrudeGeometry(dorsalFinShape, {
+                    depth: 0.05,
+                    bevelEnabled: true,
+                    bevelThickness: 0.02,
+                    bevelSize: 0.02,
+                    bevelSegments: 2
+                });
+                const finMaterial = new THREE.MeshStandardMaterial({
+                    color: color,
+                    roughness: 0.4,
+                    metalness: 0.2,
+                    transparent: true,
+                    opacity: 0.85,
+                    side: THREE.DoubleSide
+                });
+                this.dorsalFin = new THREE.Mesh(dorsalFinGeometry, finMaterial);
+                this.dorsalFin.position.set(-0.3, 0.5, 0);
+                this.dorsalFin.rotation.y = Math.PI / 2;
+                this.dorsalFin.rotation.x = -0.2;
+                group.add(this.dorsalFin);
+                
+                // Anal fin (bottom fin)
+                const analFinShape = new THREE.Shape();
+                analFinShape.moveTo(0, 0);
+                analFinShape.quadraticCurveTo(0.3, -0.4, 0.6, -0.2);
+                analFinShape.quadraticCurveTo(0.4, -0.05, 0, 0);
+                
+                const analFinGeometry = new THREE.ExtrudeGeometry(analFinShape, {
+                    depth: 0.05,
+                    bevelEnabled: true,
+                    bevelThickness: 0.02,
+                    bevelSize: 0.02,
+                    bevelSegments: 2
+                });
+                this.analFin = new THREE.Mesh(analFinGeometry, finMaterial);
+                this.analFin.position.set(-0.8, -0.35, 0);
+                this.analFin.rotation.y = Math.PI / 2;
+                this.analFin.rotation.x = 0.2;
+                group.add(this.analFin);
+                
+                // Pectoral fins (side fins)
+                const pectoralFinShape = new THREE.Shape();
+                pectoralFinShape.moveTo(0, 0);
+                pectoralFinShape.quadraticCurveTo(0.5, 0.3, 0.4, 0.7);
+                pectoralFinShape.quadraticCurveTo(0.15, 0.4, 0, 0);
+                
+                const pectoralFinGeometry = new THREE.ExtrudeGeometry(pectoralFinShape, {
+                    depth: 0.04,
+                    bevelEnabled: true,
+                    bevelThickness: 0.015,
+                    bevelSize: 0.015,
+                    bevelSegments: 2
+                });
+                
+                this.leftPectoralFin = new THREE.Mesh(pectoralFinGeometry, finMaterial);
+                this.leftPectoralFin.position.set(0.5, -0.15, 0.35);
+                this.leftPectoralFin.rotation.set(0.3, 0.4, 0.2);
+                group.add(this.leftPectoralFin);
+                
+                this.rightPectoralFin = new THREE.Mesh(pectoralFinGeometry, finMaterial);
+                this.rightPectoralFin.position.set(0.5, -0.15, -0.35);
+                this.rightPectoralFin.rotation.set(-0.3, -0.4, 0.2);
+                this.rightPectoralFin.scale.z = -1;
+                group.add(this.rightPectoralFin);
+                
+                // Tail - forked caudal fin (more realistic)
+                const tailGroup = new THREE.Group();
+                
+                // Upper tail lobe
+                const upperTailShape = new THREE.Shape();
+                upperTailShape.moveTo(0, 0);
+                upperTailShape.quadraticCurveTo(0.8, 0.5, 1.2, 0.4);
+                upperTailShape.quadraticCurveTo(0.9, 0.1, 0, 0);
+                
+                const upperTailGeometry = new THREE.ExtrudeGeometry(upperTailShape, {
+                    depth: 0.04,
+                    bevelEnabled: true,
+                    bevelThickness: 0.015,
+                    bevelSize: 0.015,
+                    bevelSegments: 2
+                });
+                const upperTail = new THREE.Mesh(upperTailGeometry, finMaterial);
+                upperTail.rotation.y = Math.PI / 2;
+                upperTail.rotation.z = -0.1;
+                tailGroup.add(upperTail);
+                
+                // Lower tail lobe
+                const lowerTailShape = new THREE.Shape();
+                lowerTailShape.moveTo(0, 0);
+                lowerTailShape.quadraticCurveTo(0.8, -0.5, 1.2, -0.4);
+                lowerTailShape.quadraticCurveTo(0.9, -0.1, 0, 0);
+                
+                const lowerTailGeometry = new THREE.ExtrudeGeometry(lowerTailShape, {
+                    depth: 0.04,
+                    bevelEnabled: true,
+                    bevelThickness: 0.015,
+                    bevelSize: 0.015,
+                    bevelSegments: 2
+                });
+                const lowerTail = new THREE.Mesh(lowerTailGeometry, finMaterial);
+                lowerTail.rotation.y = Math.PI / 2;
+                lowerTail.rotation.z = 0.1;
+                tailGroup.add(lowerTail);
+                
+                this.tail = tailGroup;
+                this.tail.position.set(-2.2, 0, 0);
+                group.add(this.tail);
+                
+                // Eyes with more detail
+                const eyeGroup = new THREE.Group();
+                
+                // Eye white
+                const eyeWhiteGeometry = new THREE.SphereGeometry(0.18, 12, 12);
+                const eyeWhiteMaterial = new THREE.MeshStandardMaterial({
+                    color: 0xffffff,
+                    roughness: 0.2,
+                    metalness: 0.1
+                });
+                
+                // Pupil
+                const pupilGeometry = new THREE.SphereGeometry(0.1, 10, 10);
+                const pupilMaterial = new THREE.MeshStandardMaterial({
+                    color: 0x000000,
+                    roughness: 0.1,
+                    metalness: 0.5
+                });
+                
+                // Eye highlight
+                const highlightGeometry = new THREE.SphereGeometry(0.03, 6, 6);
+                const highlightMaterial = new THREE.MeshBasicMaterial({
+                    color: 0xffffff
+                });
+                
+                // Left eye
+                const leftEyeGroup = new THREE.Group();
+                const leftEyeWhite = new THREE.Mesh(eyeWhiteGeometry, eyeWhiteMaterial);
+                const leftPupil = new THREE.Mesh(pupilGeometry, pupilMaterial);
+                leftPupil.position.set(0.12, 0, 0);
+                const leftHighlight = new THREE.Mesh(highlightGeometry, highlightMaterial);
+                leftHighlight.position.set(0.14, 0.05, 0.05);
+                leftEyeGroup.add(leftEyeWhite, leftPupil, leftHighlight);
+                leftEyeGroup.position.set(1.1, 0.15, 0.32);
+                leftEyeGroup.rotation.y = 0.4;
+                group.add(leftEyeGroup);
+                
+                // Right eye
+                const rightEyeGroup = new THREE.Group();
+                const rightEyeWhite = new THREE.Mesh(eyeWhiteGeometry, eyeWhiteMaterial);
+                const rightPupil = new THREE.Mesh(pupilGeometry, pupilMaterial);
+                rightPupil.position.set(0.12, 0, 0);
+                const rightHighlight = new THREE.Mesh(highlightGeometry, highlightMaterial);
+                rightHighlight.position.set(0.14, 0.05, -0.05);
+                rightEyeGroup.add(rightEyeWhite, rightPupil, rightHighlight);
+                rightEyeGroup.position.set(1.1, 0.15, -0.32);
+                rightEyeGroup.rotation.y = -0.4;
+                group.add(rightEyeGroup);
+                
+                // Mouth
+                const mouthGeometry = new THREE.TorusGeometry(0.12, 0.03, 6, 12, Math.PI);
+                const mouthMaterial = new THREE.MeshStandardMaterial({
+                    color: 0x330000,
+                    roughness: 0.8
+                });
+                const mouth = new THREE.Mesh(mouthGeometry, mouthMaterial);
+                mouth.position.set(1.25, -0.1, 0);
+                mouth.rotation.x = Math.PI / 2;
+                mouth.rotation.z = -Math.PI / 2;
+                group.add(mouth);
+                
+                // Gill covers (operculum)
+                const gillShape = new THREE.Shape();
+                gillShape.moveTo(0, 0);
+                gillShape.quadraticCurveTo(0.3, 0.4, 0.1, 0.6);
+                gillShape.quadraticCurveTo(-0.1, 0.4, 0, 0);
+                
+                const gillGeometry = new THREE.ExtrudeGeometry(gillShape, {
+                    depth: 0.08,
+                    bevelEnabled: true,
+                    bevelThickness: 0.01,
+                    bevelSize: 0.01,
+                    bevelSegments: 2
+                });
+                const gillMaterial = new THREE.MeshStandardMaterial({
+                    color: baseColor.clone().multiplyScalar(0.85),
+                    roughness: 0.3,
+                    metalness: 0.3
+                });
+                
+                const leftGill = new THREE.Mesh(gillGeometry, gillMaterial);
+                leftGill.position.set(0.3, -0.1, 0.28);
+                leftGill.rotation.set(0, 0.5, 0);
+                leftGill.scale.set(1, 1, 0.5);
+                group.add(leftGill);
+                
+                const rightGill = new THREE.Mesh(gillGeometry, gillMaterial);
+                rightGill.position.set(0.3, -0.1, -0.28);
+                rightGill.rotation.set(0, -0.5, 0);
+                rightGill.scale.set(1, 1, 0.5);
+                group.add(rightGill);
+                
+                // Scales texture pattern using small spheres
+                const scalesGroup = new THREE.Group();
+                const scaleMaterial = new THREE.MeshStandardMaterial({
+                    color: baseColor.clone().multiplyScalar(1.1),
+                    roughness: 0.2,
+                    metalness: 0.4,
+                    transparent: true,
+                    opacity: 0.6
+                });
+                
+                for (let i = 0; i < 40; i++) {
+                    const scaleGeometry = new THREE.SphereGeometry(0.06, 6, 6);
+                    scaleGeometry.scale(1, 0.3, 1);
+                    const scale = new THREE.Mesh(scaleGeometry, scaleMaterial);
+                    
+                    const angle = Math.random() * Math.PI * 2;
+                    const r = 0.3 + Math.random() * 0.4;
+                    const x = 0.3 - Math.random() * 1.2;
+                    
+                    scale.position.set(
+                        x,
+                        Math.sin(angle) * r * 0.6,
+                        Math.cos(angle) * r * 0.4
+                    );
+                    scale.rotation.x = angle;
+                    scale.rotation.z = Math.random() * 0.5;
+                    scalesGroup.add(scale);
+                }
+                group.add(scalesGroup);
+
+                // Scale the entire fish
+                group.scale.set(size, size, size);
+                
+                return group;
+            }
+
+            update(delta, time) {
+                // Change direction periodically
+                this.changeDirectionTimer += delta;
+                if (this.changeDirectionTimer > 2 + Math.random() * 3) {
+                    this.changeDirectionTimer = 0;
+                    this.targetDirection = new THREE.Vector3(
+                        Math.random() - 0.5,
+                        (Math.random() - 0.5) * 0.5,
+                        Math.random() - 0.5
+                    ).normalize();
+                }
+
+                // Smoothly interpolate direction
+                this.direction.lerp(this.targetDirection, this.turnSpeed);
+                this.direction.normalize();
+
+                // Calculate new position
+                const newPosition = this.mesh.position.clone();
+                newPosition.add(this.direction.clone().multiplyScalar(this.speed));
+
+                // Check boundaries and bounce
+                const margin = 1.5 * this.size;
+                const halfWidth = tankWidth / 2 - margin;
+                const halfDepth = tankDepth / 2 - margin;
+                const minHeight = 1 + margin;
+                const maxHeight = tankHeight - margin;
+
+                if (newPosition.x > halfWidth || newPosition.x < -halfWidth) {
+                    this.targetDirection.x *= -1;
+                    this.direction.x *= -1;
+                }
+                if (newPosition.z > halfDepth || newPosition.z < -halfDepth) {
+                    this.targetDirection.z *= -1;
+                    this.direction.z *= -1;
+                }
+                if (newPosition.y > maxHeight || newPosition.y < minHeight) {
+                    this.targetDirection.y *= -1;
+                    this.direction.y *= -1;
+                }
+
+                // Apply movement
+                this.mesh.position.add(this.direction.clone().multiplyScalar(this.speed));
+
+                // Rotate fish to face movement direction
+                const lookTarget = this.mesh.position.clone().add(this.direction);
+                this.mesh.lookAt(lookTarget);
+
+                // Animate fish parts with swimming cycle
+                const swimCycle = time * 6 + this.animationOffset;
+                const tailCycle = time * 8 + this.animationOffset;
+                
+                // Tail wag - forked caudal fin movement
+                this.tail.rotation.y = Math.sin(tailCycle) * 0.35;
+                this.tail.children[0].rotation.z = -0.1 + Math.sin(tailCycle) * 0.15;
+                this.tail.children[1].rotation.z = 0.1 + Math.sin(tailCycle) * 0.15;
+                
+                // Pectoral fins - rowing motion
+                this.leftPectoralFin.rotation.x = 0.3 + Math.sin(swimCycle) * 0.25;
+                this.leftPectoralFin.rotation.z = 0.2 + Math.sin(swimCycle + 0.5) * 0.15;
+                this.rightPectoralFin.rotation.x = -0.3 + Math.sin(swimCycle + Math.PI) * 0.25;
+                this.rightPectoralFin.rotation.z = 0.2 + Math.sin(swimCycle + Math.PI + 0.5) * 0.15;
+                
+                // Dorsal fin - slight wave
+                this.dorsalFin.rotation.z = Math.sin(tailCycle * 0.5) * 0.05;
+                
+                // Anal fin - slight wave
+                this.analFin.rotation.z = Math.sin(tailCycle * 0.5 + Math.PI) * 0.05;
+                
+                // Body undulation - slight side-to-side movement
+                if (this.bodyGroup) {
+                    this.bodyGroup.rotation.y = Math.sin(tailCycle) * 0.03;
+                }
+            }
+        }
+
+        // Create fish with different colors and sizes
+        const fishColors = [
+            0xff6b6b, // Coral red
+            0xffd93d, // Yellow
+            0x6bcf7f, // Green
+            0x4ecdc4, // Turquoise
+            0xff8c42, // Orange
+            0x9b59b6, // Purple
+            0xff1493, // Deep pink
+            0x00ced1, // Dark turquoise
+            0xff6347, // Tomato
+            0x32cd32  // Lime green
+        ];
+        const fishes = [];
+
+        for (let i = 0; i < 10; i++) {
+            const color = fishColors[i % fishColors.length];
+            // More variety in sizes - some smaller, some larger
+            const size = 0.35 + Math.random() * 0.45;
+            const startPos = new THREE.Vector3(
+                (Math.random() - 0.5) * tankWidth * 0.6,
+                2 + Math.random() * (tankHeight - 4),
+                (Math.random() - 0.5) * tankDepth * 0.6
+            );
+            
+            const fish = new Fish(color, size, startPos);
+            fishes.push(fish);
+            scene.add(fish.mesh);
+        }
+
+        // Bubble particle system
+        class BubbleSystem {
+            constructor(count) {
+                this.bubbles = [];
+                this.geometry = new THREE.SphereGeometry(0.05, 8, 8);
+                this.material = new THREE.MeshPhysicalMaterial({
+                    color: 0xffffff,
+                    transmission: 0.8,
+                    transparent: true,
+                    opacity: 0.6,
+                    roughness: 0,
+                    metalness: 0
+                });
+
+                for (let i = 0; i < count; i++) {
+                    const bubble = new THREE.Mesh(this.geometry, this.material);
+                    this.resetBubble(bubble);
+                    bubble.position.y = Math.random() * tankHeight;
+                    this.bubbles.push({
+                        mesh: bubble,
+                        speed: 0.01 + Math.random() * 0.02,
+                        wobbleOffset: Math.random() * Math.PI * 2
+                    });
+                    scene.add(bubble);
+                }
+            }
+
+            resetBubble(bubble) {
+                bubble.position.x = (Math.random() - 0.5) * tankWidth * 0.8;
+                bubble.position.z = (Math.random() - 0.5) * tankDepth * 0.8;
+                bubble.position.y = 0.2;
+                const scale = 0.5 + Math.random() * 1;
+                bubble.scale.set(scale, scale, scale);
+            }
+
+            update(time) {
+                this.bubbles.forEach(b => {
+                    b.mesh.position.y += b.speed;
+                    b.mesh.position.x += Math.sin(time * 2 + b.wobbleOffset) * 0.002;
+                    b.mesh.position.z += Math.cos(time * 1.5 + b.wobbleOffset) * 0.002;
+
+                    if (b.mesh.position.y > tankHeight - 0.5) {
+                        this.resetBubble(b.mesh);
+                    }
+                });
+            }
+        }
+
+        const bubbleSystem = new BubbleSystem(30);
+
+        // Add some seaweed decoration
+        function createSeaweed(x, z) {
+            const seaweedGroup = new THREE.Group();
+            const segments = 8;
+            const height = 2 + Math.random() * 2;
+            
+            for (let i = 0; i < segments; i++) {
+                const geometry = new THREE.CylinderGeometry(
+                    0.08 - i * 0.008,
+                    0.1 - i * 0.008,
+                    height / segments,
+                    8
+                );
+                const material = new THREE.MeshStandardMaterial({
+                    color: 0x228b22,
+                    roughness: 0.8
+                });
+                const segment = new THREE.Mesh(geometry, material);
+                segment.position.y = (i + 0.5) * (height / segments);
+                segment.userData = { 
+                    originalRotation: 0,
+                    segmentIndex: i,
+                    height: height
+                };
+                seaweedGroup.add(segment);
+            }
+            
+            seaweedGroup.position.set(x, 0.15, z);
+            return seaweedGroup;
+        }
+
+        // Add seaweed patches
+        for (let i = 0; i < 6; i++) {
+            const x = (Math.random() - 0.5) * tankWidth * 0.7;
+            const z = (Math.random() - 0.5) * tankDepth * 0.7;
+            const seaweed = createSeaweed(x, z);
+            scene.add(seaweed);
+        }
+
+        // Animation loop
+        const clock = new THREE.Clock();
+
+        function animate() {
+            requestAnimationFrame(animate);
+
+            const delta = clock.getDelta();
+            const time = clock.getElapsedTime();
+
+            // Update fish
+            fishes.forEach(fish => fish.update(delta, time));
+
+            // Update bubbles
+            bubbleSystem.update(time);
+
+            // Animate seaweed
+            scene.children.forEach(child => {
+                if (child.children && child.children.length > 0) {
+                    child.children.forEach(segment => {
+                        if (segment.userData.segmentIndex !== undefined) {
+                            const sway = Math.sin(time * 1.5 + child.position.x) * 0.1 * segment.userData.segmentIndex;
+                            segment.rotation.z = sway;
+                            segment.rotation.x = sway * 0.5;
+                        }
+                    });
+                }
+            });
+
+            controls.update();
+            renderer.render(scene, camera);
+        }
+
+        // Handle window resize
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+
+        animate();
+    </script>
+</body>
+</html>

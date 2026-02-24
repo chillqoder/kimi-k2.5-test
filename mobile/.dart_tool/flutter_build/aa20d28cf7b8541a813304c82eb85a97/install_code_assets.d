@@ -1,0 +1,1 @@
+ /Users/konstantin/Documents/Dev/kimi_k2.5/mobile/.dart_tool/flutter_build/aa20d28cf7b8541a813304c82eb85a97/native_assets.json:  /Users/konstantin/Documents/Dev/kimi_k2.5/mobile/.dart_tool/hooks_runner/shared/objective_c/build/9f22e6a04e/objective_c.dylib

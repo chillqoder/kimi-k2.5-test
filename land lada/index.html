@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LADA — Новая Эпоха Движения</title>
+    <meta name="description" content="LADA — современный инновационный автомобильный бренд. Откройте для себя Aura, Niva, Vesta.">
+    <link rel="stylesheet" href="css/styles.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="nav" id="nav">
+        <div class="nav-container">
+            <a href="#" class="nav-logo">
+                <svg viewBox="0 0 120 40" fill="currentColor" class="logo-svg">
+                    <text x="0" y="30" font-family="Inter, sans-serif" font-weight="700" font-size="28">LADA</text>
+                </svg>
+            </a>
+            <ul class="nav-menu">
+                <li><a href="#aura" class="nav-link">Aura</a></li>
+                <li><a href="#niva" class="nav-link">Niva</a></li>
+                <li><a href="#vesta" class="nav-link">Vesta</a></li>
+                <li><a href="#technology" class="nav-link">Технологии</a></li>
+            </ul>
+            <a href="#test-drive" class="nav-cta">Тест-драйв</a>
+            <button class="nav-toggle" aria-label="Toggle menu">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero" id="hero">
+        <div class="hero-bg">
+            <div class="hero-video-container">
+                <video
+                    id="hero-video"
+                    class="hero-video"
+                    autoplay
+                    muted
+                    loop
+                    playsinline
+                    preload="metadata"
+                    poster="imgs/aura/aura1.webp"
+                    aria-hidden="true">
+                    <source src="imgs/logo/lada.mp4" type="video/mp4">
+                </video>
+                <div class="hero-video-fallback" id="video-fallback" style="background-image: url('imgs/aura/aura1.webp')"></div>
+            </div>
+            <div class="hero-overlay"></div>
+        </div>
+        <div class="hero-content">
+            <h1 class="hero-title reveal-text">
+                <span class="line">Новая эра</span>
+                <span class="line">движения</span>
+            </h1>
+            <p class="hero-subtitle reveal-text-delayed">Смелый взгляд на будущее автомобилестроения</p>
+            <div class="hero-cta">
+                <a href="#models" class="btn-primary reveal-fade">Исследовать</a>
+            </div>
+        </div>
+        <div class="scroll-indicator">
+            <div class="scroll-line"></div>
+            <span class="scroll-text">Листайте вниз</span>
+        </div>
+    </section>
+
+    <!-- LADA Aura - Full Screen Section -->
+    <section class="car-showcase" id="aura">
+        <div class="showcase-hero">
+            <div class="showcase-slider" id="aura-slider">
+                <div class="showcase-slide active" style="background-image: url('imgs/aura/aura1.webp')"></div>
+                <div class="showcase-slide" style="background-image: url('imgs/aura/aura2.webp')"></div>
+                <div class="showcase-slide" style="background-image: url('imgs/aura/aura3.webp')"></div>
+                <div class="showcase-slide" style="background-image: url('imgs/aura/aura4.webp')"></div>
+                <div class="showcase-slide" style="background-image: url('imgs/aura/aura5.webp')"></div>
+                <div class="showcase-slide" style="background-image: url('imgs/aura/aura6.webp')"></div>
+                <div class="showcase-slide" style="background-image: url('imgs/aura/aura7.webp')"></div>
+                <div class="showcase-slide" style="background-image: url('imgs/aura/aura8.webp')"></div>
+                <div class="showcase-overlay"></div>
+                <div class="showcase-controls">
+                    <button class="showcase-btn prev" data-slider="aura">←</button>
+                    <div class="showcase-dots" data-slider="aura"></div>
+                    <button class="showcase-btn next" data-slider="aura">→</button>
+                </div>
+            </div>
+            <div class="showcase-content">
+                <span class="showcase-label reveal-text">Премиум седан</span>
+                <h2 class="showcase-title reveal-text">LADA Aura</h2>
+                <p class="showcase-tagline reveal-text-delayed">Совершенство в каждой детали</p>
+            </div>
+        </div>
+        
+        <div class="showcase-details">
+            <div class="showcase-specs">
+                <div class="spec-card reveal-card">
+                    <span class="spec-number">5.4<span>с</span></span>
+                    <span class="spec-desc">Разгон до 100 км/ч</span>
+                </div>
+                <div class="spec-card reveal-card">
+                    <span class="spec-number">250<span>км/ч</span></span>
+                    <span class="spec-desc">Максимальная скорость</span>
+                </div>
+                <div class="spec-card reveal-card">
+                    <span class="spec-number">249<span>л.с.</span></span>
+                    <span class="spec-desc">Мощность двигателя</span>
+                </div>
+            </div>
+            
+            <div class="showcase-info">
+                <div class="info-block reveal-card">
+                    <h3>Производительность</h3>
+                    <p>2.0 T-GDI турбомотор с 8-ступенчатым автоматом. Полный привод и адаптивная подвеска обеспечивают динамику и комфорт.</p>
+                </div>
+                <div class="info-block reveal-card">
+                    <h3>Технологии</h3>
+                    <p>Цифровая приборная панель 12.3", мультимедиа с CarPlay, 16 динамиков Bose, панорамная крыша, система ночного видения.</p>
+                </div>
+                <div class="info-block reveal-card">
+                    <h3>Безопасность</h3>
+                    <p>9 подушек безопасности, адаптивный круиз-контроль, контроль слепых зон, камера 360°, экстренное торможение.</p>
+                </div>
+            </div>
+            
+            <div class="showcase-pricing reveal-card">
+                <div class="price-tag">от 2 890 000 ₽</div>
+                <a href="#test-drive" class="btn-primary">Записаться на тест-драйв</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- LADA Niva - Full Screen Section -->
+    <section class="car-showcase dark" id="niva">
+        <div class="showcase-hero">
+            <div class="showcase-slider" id="niva-slider">
+                <div class="showcase-slide active" style="background-image: url('imgs/niva/niva1.jpg')"></div>
+                <div class="showcase-slide" style="background-image: url('imgs/niva/niva2.jpg')"></div>
+                <div class="showcase-slide" style="background-image: url('imgs/niva/niva3.jpg')"></div>
+                <div class="showcase-slide" style="background-image: url('imgs/niva/niva4.jpg')"></div>
+                <div class="showcase-slide" style="background-image: url('imgs/niva/niva5.jpg')"></div>
+                <div class="showcase-slide" style="background-image: url('imgs/niva/niva6.jpg')"></div>
+                <div class="showcase-overlay"></div>
+                <div class="showcase-controls">
+                    <button class="showcase-btn prev" data-slider="niva">←</button>
+                    <div class="showcase-dots" data-slider="niva"></div>
+                    <button class="showcase-btn next" data-slider="niva">→</button>
+                </div>
+            </div>
+            <div class="showcase-content">
+                <span class="showcase-label reveal-text">Легенда внедорожников</span>
+                <h2 class="showcase-title reveal-text">LADA Niva</h2>
+                <p class="showcase-tagline reveal-text-delayed">Нет дорог? Нет проблем.</p>
+            </div>
+        </div>
+        
+        <div class="showcase-details">
+            <div class="showcase-specs">
+                <div class="spec-card reveal-card">
+                    <span class="spec-number">220<span>мм</span></span>
+                    <span class="spec-desc">Клиренс</span>
+                </div>
+                <div class="spec-card reveal-card">
+                    <span class="spec-number">4×4</span>
+                    <span class="spec-desc">Постоянный полный привод</span>
+                </div>
+                <div class="spec-card reveal-card">
+                    <span class="spec-number">600<span>мм</span></span>
+                    <span class="spec-desc">Глубина брода</span>
+                </div>
+            </div>
+            
+            <div class="showcase-info">
+                <div class="info-block reveal-card">
+                    <h3>Внедорожные возможности</h3>
+                    <p>Углы въезда 30° и съезда 32°, блокировка межосевого дифференциала, защита картера, усиленная подвеска для бездорожья.</p>
+                </div>
+                <div class="info-block reveal-card">
+                    <h3>Надежность</h3>
+                    <p>Проверенный временем 1.8-литровый мотор, простая конструкция, доступность запчастей, ремонтопригодность в полевых условиях.</p>
+                </div>
+                <div class="info-block reveal-card">
+                    <h3>Комфорт</h3>
+                    <p>Кондиционер, обогрев сидений, мультимедиа с 7" экраном, камера заднего вида, парктроники, система помощи при спуске.</p>
+                </div>
+            </div>
+            
+            <div class="showcase-pricing reveal-card">
+                <div class="price-tag">от 1 290 000 ₽</div>
+                <a href="#test-drive" class="btn-primary">Записаться на тест-драйв</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- LADA Vesta - Full Screen Section -->
+    <section class="car-showcase" id="vesta">
+        <div class="showcase-hero">
+            <div class="showcase-slider" id="vesta-slider">
+                <div class="showcase-slide active" style="background-image: url('imgs/vesta/vesta1.jpeg')"></div>
+                <div class="showcase-slide" style="background-image: url('imgs/vesta/vesta2.jpeg')"></div>
+                <div class="showcase-slide" style="background-image: url('imgs/vesta/vesta3.jpeg')"></div>
+                <div class="showcase-slide" style="background-image: url('imgs/vesta/vesta4.jpeg')"></div>
+                <div class="showcase-slide" style="background-image: url('imgs/vesta/vesta5.jpeg')"></div>
+                <div class="showcase-slide" style="background-image: url('imgs/vesta/vesta6.jpeg')"></div>
+                <div class="showcase-slide" style="background-image: url('imgs/vesta/vesta7.jpeg')"></div>
+                <div class="showcase-slide" style="background-image: url('imgs/vesta/vesta8.jpeg')"></div>
+                <div class="showcase-overlay"></div>
+                <div class="showcase-controls">
+                    <button class="showcase-btn prev" data-slider="vesta">←</button>
+                    <div class="showcase-dots" data-slider="vesta"></div>
+                    <button class="showcase-btn next" data-slider="vesta">→</button>
+                </div>
+            </div>
+            <div class="showcase-content">
+                <span class="showcase-label reveal-text">Семейный седан</span>
+                <h2 class="showcase-title reveal-text">LADA Vesta</h2>
+                <p class="showcase-tagline reveal-text-delayed">Разумный выбор современного водителя</p>
+            </div>
+        </div>
+        
+        <div class="showcase-details">
+            <div class="showcase-specs">
+                <div class="spec-card reveal-card">
+                    <span class="spec-number">5.8<span>л</span></span>
+                    <span class="spec-desc">Расход на 100 км</span>
+                </div>
+                <div class="spec-card reveal-card">
+                    <span class="spec-number">510<span>л</span></span>
+                    <span class="spec-desc">Объем багажника</span>
+                </div>
+                <div class="spec-card reveal-card">
+                    <span class="spec-number">5<span>★</span></span>
+                    <span class="spec-desc">Рейтинг безопасности</span>
+                </div>
+            </div>
+            
+            <div class="showcase-info">
+                <div class="info-block reveal-card">
+                    <h3>Экономичность</h3>
+                    <p>Экономичный 1.6-литровый мотор, низкий расход топлива, доступное ТО, надежная конструкция, высокая остаточная стоимость.</p>
+                </div>
+                <div class="info-block reveal-card">
+                    <h3>Простор</h3>
+                    <p>Большой салон для 5 пассажиров, вместительный багажник 510 л, складные задние сиденья, множество отсеков для хранения.</p>
+                </div>
+                <div class="info-block reveal-card">
+                    <h3>Безопасность</h3>
+                    <p>6 подушек безопасности, ESP, крепления ISOFIX, камера заднего вида, контроль давления в шинах, датчики дождя и света.</p>
+                </div>
+            </div>
+            
+            <div class="showcase-pricing reveal-card">
+                <div class="price-tag">от 1 090 000 ₽</div>
+                <a href="#test-drive" class="btn-primary">Записаться на тест-драйв</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Technology Section -->
+    <section class="technology" id="technology">
+        <div class="tech-container">
+            <div class="tech-header">
+                <h2 class="section-title reveal-text">Технологии</h2>
+                <p class="section-subtitle reveal-text-delayed">Инновации, которые меняют восприятие вождения</p>
+            </div>
+            
+            <div class="tech-grid">
+                <div class="tech-card reveal-card">
+                    <div class="tech-icon">
+                        <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.5">
+                            <circle cx="32" cy="32" r="28"/>
+                            <path d="M32 12v20l14 8"/>
+                        </svg>
+                    </div>
+                    <h3 class="tech-title">Адаптивный круиз-контроль</h3>
+                    <p class="tech-description">Система автоматически поддерживает дистанцию до впереди идущего автомобиля и регулирует скорость.</p>
+                </div>
+
+                <div class="tech-card reveal-card">
+                    <div class="tech-icon">
+                        <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.5">
+                            <rect x="12" y="20" width="40" height="24" rx="4"/>
+                            <circle cx="24" cy="32" r="4"/>
+                            <circle cx="40" cy="32" r="4"/>
+                            <path d="M12 28h-4m48 0h-4"/>
+                        </svg>
+                    </div>
+                    <h3 class="tech-title">Система безопасности</h3>
+                    <p class="tech-description">Комплекс активных и пассивных систем защиты: 6 подушек безопасности, контроль усталости, экстренное торможение.</p>
+                </div>
+
+                <div class="tech-card reveal-card">
+                    <div class="tech-icon">
+                        <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.5">
+                            <path d="M32 8v48M8 32h48"/>
+                            <circle cx="32" cy="32" r="20"/>
+                        </svg>
+                    </div>
+                    <h3 class="tech-title">Полный привод</h3>
+                    <p class="tech-description">Интеллектуальная система распределения крутящего момента обеспечивает уверенное движение в любых условиях.</p>
+                </div>
+
+                <div class="tech-card reveal-card">
+                    <div class="tech-icon">
+                        <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.5">
+                            <rect x="14" y="8" width="36" height="48" rx="4"/>
+                            <line x1="20" y1="16" x2="44" y2="16"/>
+                            <line x1="20" y1="48" x2="44" y2="48"/>
+                        </svg>
+                    </div>
+                    <h3 class="tech-title">Мультимедийная система</h3>
+                    <p class="tech-description">10-дюймовый сенсорный дисплей с поддержкой Apple CarPlay и Android Auto. Интуитивное управление.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+
+    <!-- Experience Section -->
+    <section class="experience" id="experience">
+        <div class="experience-bg" style="background-image: url('imgs/aura/aura8.webp')"></div>
+        <div class="experience-overlay"></div>
+        <div class="experience-content">
+            <h2 class="experience-title reveal-text">Эмоция в каждом моменте</h2>
+            <p class="experience-text reveal-text-delayed">
+                Автомобиль — это не просто способ передвижения. Это свобода. Это возможность открывать новые горизонты и создавать незабываемые моменты.
+            </p>
+        </div>
+    </section>
+
+    <!-- CTA Section -->
+    <section class="cta-section" id="test-drive">
+        <div class="cta-container">
+            <h2 class="cta-title reveal-text">Почувствуйте разницу</h2>
+            <p class="cta-subtitle reveal-text-delayed">Запишитесь на тест-драйв и откройте для себя новый LADA</p>
+            <a href="#" class="btn-primary btn-large reveal-fade">Записаться на тест-драйв</a>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-container">
+            <div class="footer-top">
+                <div class="footer-logo">
+                    <svg viewBox="0 0 120 40" fill="currentColor">
+                        <text x="0" y="30" font-family="Inter, sans-serif" font-weight="700" font-size="28">LADA</text>
+                    </svg>
+                </div>
+                <nav class="footer-nav">
+                    <a href="#aura">Aura</a>
+                    <a href="#niva">Niva</a>
+                    <a href="#vesta">Vesta</a>
+                    <a href="#technology">Технологии</a>
+                    <a href="#test-drive">Тест-драйв</a>
+                </nav>
+                <div class="footer-social">
+                    <a href="#" aria-label="Instagram">
+                        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
+                    </a>
+                    <a href="#" aria-label="YouTube">
+                        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19.615 3.184c-3.604-.246-11.631-.245-15.23 0-3.897.266-4.356 2.62-4.385 8.816.029 6.185.484 8.549 4.385 8.816 3.6.245 11.626.246 15.23 0 3.897-.266 4.356-2.62 4.385-8.816-.029-6.185-.484-8.549-4.385-8.816zm-10.615 12.816v-8l8 3.993-8 4.007z"/></svg>
+                    </a>
+                    <a href="#" aria-label="Facebook">
+                        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M9 8h-3v4h3v12h5v-12h3.642l.358-4h-4v-1.667c0-.955.192-1.333 1.115-1.333h2.885v-5h-3.808c-3.596 0-5.192 1.583-5.192 4.615v3.385z"/></svg>
+                    </a>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p class="footer-copyright">© 2026 LADA. Все права защищены.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="js/main.js"></script>
+</body>
+</html>
